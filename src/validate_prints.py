@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 try:
-    import trimesh
     import numpy as np
+    import trimesh
 except ImportError:
     print("Missing dependencies. Install with:")
     print("  pip install trimesh numpy")
@@ -88,7 +88,7 @@ def check_wall_thickness(mesh):
     ray_directions = -normals
 
     # Use ray-mesh intersection
-    locations, index_ray, index_tri = mesh.ray.intersects_location(
+    locations, index_ray, _index_tri = mesh.ray.intersects_location(
         ray_origins=centroids
         + ray_directions * 0.001,  # offset slightly to avoid self-hit
         ray_directions=ray_directions,
@@ -145,7 +145,7 @@ def validate_component(filepath):
             passed = False
         else:
             lines.append(f"  PASS Wall thickness: {min_wall:.2f}mm")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
         lines.append(f"  SKIP Wall thickness: {e}")
 
     return passed, lines

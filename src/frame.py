@@ -195,9 +195,8 @@ with BuildPart() as frame:
         ),
     ]
     for sx, sy in cradle_slot_positions:
-        with BuildSketch(Plane.XY) as _slot_sk:
-            with Locations([(sx, sy)]):
-                SlotOverall(slot_length, slot_width)
+        with BuildSketch(Plane.XY) as _slot_sk, Locations([(sx, sy)]):
+            SlotOverall(slot_length, slot_width)
         extrude(amount=base_thickness, mode=Mode.SUBTRACT)
 
     # --- Spool holder mounting ---
@@ -266,7 +265,7 @@ with BuildPart() as frame:
         )
         if base_top_edges:
             fillet(base_top_edges, radius=fillet_radius)
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
         print("Warning: base top edge fillets skipped")
 
     try:
@@ -280,7 +279,7 @@ with BuildPart() as frame:
         )
         if post_base_edges:
             fillet(post_base_edges, radius=fillet_radius)
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
         print("Warning: pivot post fillets skipped")
 
 # ---------------------------------------------------------------------------

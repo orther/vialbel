@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vial label jig demo</title>
+<meta name="claude:search" content="An interactive 3D model of a small 3D-printed jig that wraps a printed label around a glass vial. Play the animation or step through it: peel the label over a knife edge, seat the vial, drop the label in, and roll the vial to wind it on. You can orbit and zoom the model. Similar to a product assembly animation or an exploded how-it-works view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5b5f6b,#a3a6b6);--line:light-dark(#dfe1e8,#262838);--acc:light-dark(#1d2bd8,#8f98ff);--panel:light-dark(#f4f5f8,#151726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:24px 20px 8px}
+h1{font:600 clamp(30px,4.5vw,46px)/1.05 Spectral,Georgia,serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{max-width:1240px;margin:0 auto;padding:12px 20px 32px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;background:var(--panel);border-radius:14px;overflow:hidden;aspect-ratio:4/3;width:100%}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:var(--mute)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.bar{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{background:var(--acc);border-color:var(--acc);color:#fff}
+input[type=range]{flex:1 1 200px;accent-color:var(--acc);height:44px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol li button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:0;font-weight:400;border-radius:12px;background:var(--bg)}
+ol li button b{display:block;font-weight:700;font-size:16px}
+ol li button span.n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel);color:var(--mute)}
+ol li button.on{border-color:var(--acc);background:var(--panel)}
+ol li button.on span.n{background:var(--acc);color:#fff}
+ol li button small{color:var(--mute);font-size:15px;line-height:1.45}
+.facts{max-width:1240px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.facts div{border-top:2px solid var(--ink);padding-top:8px}
+.facts strong{display:block;font:600 26px/1.1 Spectral,Georgia,serif}
+.facts span{color:var(--mute);font-size:14px}
+.note{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>How the vial label jig works</h1>
+<p>One printed part, no moving pieces. You peel a 1.5 × 0.75 in Zebra label on its knife edge, drop it in the channel and roll the vial over it. Drag to turn the model, scroll or pinch to zoom.</p>
+</header>
+<main>
+<section>
+<div id="stage"><div id="load">Loading the 3D model…</div><span id="hint">Drag to turn</span></div>
+<div class="bar">
+<button id="play" type="button">Pause</button>
+<input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation position">
+<button id="reset" type="button">Reset view</button>
+</div>
+</section>
+<ol id="steps"></ol>
+</main>
+<section class="facts" id="facts"></section>
+<p class="note">Vial size is assumed: a 3 mL serum vial, 16 mm across. The jig also fits vials up to about 19 mm. The label sits 3 mm above the vial bottom.</p>
+<script>window.SCENE=__SCENE__;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const S=window.SCENE,P=S.params,D=S.derived,R=D.R,L=P.label_wrap_length,H=P.label_height;
+const O=D.O,u=D.u,w=D.w,C=D.C;
+const STEPS=[
+ {t:"Peel",d:"Pull a label strip over the knife edge, label side up. Pull the backing down and back so the label's front edge lifts off.",a:0,b:3},
+ {t:"Seat the vial",d:"Lay the vial on the ramp. It rolls into the corner. Push its bottom against the end plate.",a:3,b:5.5},
+ {t:"Drop the label in",d:"Turn the label a quarter turn, sticky side up, and lay it between the rails. It slides down until its front edge touches the vial.",a:5.5,b:8.5},
+ {t:"Roll it on",d:"Press the top of the vial with your thumb and roll it toward the ramp. About three quarters of a turn winds the label on.",a:8.5,b:12.5},
+ {t:"Lift it out",d:"The label is on, 3 mm above the bottom, with a 12 mm gap where the ends meet.",a:12.5,b:14.5}];
+const T=14.5;
+const FACTS=[["38.1 × 19.05 mm","label, 1.5 × 0.75 in"],["76%","of the vial's way around"],["82 × 26 × 46 mm","jig size, one piece"],["No supports","prints on its side as exported"]];
+document.getElementById('facts').innerHTML=FACTS.map(f=>`<div><strong>${f[0]}</strong><span>${f[1]}</span></div>`).join('');
+const ol=document.getElementById('steps');
+ol.innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-i="${i}"><span class="n">${i+1}</span><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('');
+const stepBtns=[...ol.querySelectorAll('button')];
+
+const stage=document.getElementById('stage');
+document.getElementById('load').remove();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,4/3,1,3000);
+const HOME=[new THREE.Vector3(-55,115,105),new THREE.Vector3(-6,12,20)];
+cam.position.copy(HOME[0]);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.copy(HOME[1]);ctl.enableDamping=true;ctl.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(-40,120,90);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.3);fill.position.set(80,30,-40);scene.add(fill);
+
+// jig
+let g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute(S.jig.v,3));
+g.setIndex(S.jig.f);g=g.toNonIndexed();g.computeVertexNormals();
+scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x3c7280,roughness:.75,flatShading:true})));
+
+// vial
+const prof=[[0,0],[R-1,0],[R,1],[R,26],[6.4,29],[6.2,30.5],[6.6,30.6],[6.6,33.5],[6.3,33.6],[6.3,36.5],[0,36.5]].map(p=>new THREE.Vector2(p[0],p[1]));
+const glass=new THREE.LatheGeometry(prof.slice(0,5),96);glass.rotateX(Math.PI/2);
+const cap=new THREE.LatheGeometry(prof.slice(4),96);cap.rotateX(Math.PI/2);
+const glassM=new THREE.Mesh(glass,new THREE.MeshStandardMaterial({color:0xc9dde6,roughness:.2,transparent:true,opacity:.82}));
+const capM=new THREE.Mesh(cap,new THREE.MeshStandardMaterial({color:0x6a4fb6,roughness:.5}));
+const mark=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,3),new THREE.MeshStandardMaterial({color:0x14110f}));
+glassM.position.z=capM.position.z=D.z0;mark.position.set(0,R+.05,D.z0+2.5);
+const spin=new THREE.Group();spin.add(glassM,capM,mark);spin.position.set(C[0],C[1],0);
+const vial=new THREE.Group();vial.add(spin);scene.add(vial);
+
+// label texture
+const cv=document.createElement('canvas');cv.width=760;cv.height=380;
+const x=cv.getContext('2d');
+x.fillStyle='#fbfbf7';x.fillRect(0,0,760,380);
+const px=q=>q/L*760,pz=z=>380-z/H*380;
+x.fillStyle='#222';x.fillRect(px(4),pz(5.5),px(22),pz(3.5)-pz(5.5));
+x.fillStyle='#666';[[8,8.9,18],[10.5,11.4,14],[13,13.9,20]].forEach(b=>x.fillRect(px(4),pz(b[1]),px(b[2]),pz(b[0])-pz(b[1])));
+x.fillStyle='#d23d3d';x.fillRect(px(33),0,px(3.5),380);
+x.fillStyle='#222';x.font='bold 46px Inter,sans-serif';x.fillText('LOT 2612  3 mL',px(4),pz(16.2));
+const tex=new THREE.CanvasTexture(cv);
+const labMat=new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide,roughness:.8,transparent:true});
+
+const NQ=120;
+function strip(n){const geo=new THREE.BufferGeometry();
+ const pos=new Float32Array((n+1)*2*3),uv=new Float32Array((n+1)*2*2),idx=[];
+ for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);return geo}
+const labGeo=strip(NQ);
+const label=new THREE.Mesh(labGeo,labMat);scene.add(label);
+// label lying on ramp / wound on vial. q along wrap length, z along vial axis
+function setLabel(slide,wound){const p=labGeo.attributes.position.array,t=labGeo.attributes.uv.array,tt=.12,phit=Math.atan2(-w[1],-w[0]);
+ for(let i=0;i<=NQ;i++){const q=i/NQ*L;let X,Y;
+  if(q<wound){const ph=phit+(wound-q)/R;X=C[0]+(R+tt)*Math.cos(ph);Y=C[1]+(R+tt)*Math.sin(ph)}
+  else{const s=R+slide+(q-wound);X=O[0]+s*u[0]+tt*w[0];Y=O[1]+s*u[1]+tt*w[1]}
+  for(let k=0;k<2;k++){const j=(i*2+k);p[j*3]=X;p[j*3+1]=Y;p[j*3+2]=k?D.lab_z1:D.lab_z0;t[j*2]=q/L;t[j*2+1]=k}}
+ labGeo.attributes.position.needsUpdate=true;labGeo.attributes.uv.needsUpdate=true;labGeo.computeVertexNormals();labGeo.computeBoundingSphere()}
+
+// peel: liner around knife edge, label lifting
+const top=[O[0]+P.shelf_length*u[0],O[1]+P.shelf_length*u[1]],tip=[top[0]-P.blade_overhang,top[1]];
+const under=P.blade_angle_deg*Math.PI/180,zc=P.jig_depth/2,LZ=[zc-P.liner_width/2,zc+P.liner_width/2];
+const lp=[];
+for(let i=0;i<30;i++){const X=top[0]+20+(tip[0]-top[0]-20)*i/29;
+ if(X>top[0]){const s=(X-O[0])/u[0];lp.push([O[0]+s*u[0]+.15*w[0],O[1]+s*u[1]+.15*w[1]])}else lp.push([X,top[1]+.15])}
+for(let i=0;i<20;i++){const r=.5+29.5*i/19;lp.push([tip[0]+r*Math.cos(under),tip[1]-r*Math.sin(under)-.3])}
+const linerGeo=strip(lp.length-1);
+{const p=linerGeo.attributes.position.array;lp.forEach((q,i)=>{for(let k=0;k<2;k++){const j=i*2+k;p[j*3]=q[0];p[j*3+1]=q[1];p[j*3+2]=LZ[k]}});linerGeo.computeVertexNormals()}
+const linerMat=new THREE.MeshStandardMaterial({color:0xe8dcae,side:THREE.DoubleSide,roughness:.9,transparent:true});
+const liner=new THREE.Mesh(linerGeo,linerMat);scene.add(liner);
+// label on the blade: 19.05 along X (feed), 38.1 along Z
+const NP=40,peelGeo=strip(NP);
+const peelMat=labMat.clone();peelMat.map=tex;
+const peel=new THREE.Mesh(peelGeo,peelMat);scene.add(peel);
+function setPeel(f){// f 0..1 = how much has lifted off
+ const p=peelGeo.attributes.position.array,t=peelGeo.attributes.uv.array,lift=12*Math.PI/180,off=f*H;
+ for(let i=0;i<=NP;i++){const q=i/NP*H;let X,Y;
+  if(q<off){const d=off-q;X=tip[0]-d*Math.cos(lift);Y=tip[1]+d*Math.sin(lift)+.5}
+  else{X=tip[0]+(q-off);Y=top[1]+.35}
+  for(let k=0;k<2;k++){const j=i*2+k;p[j*3]=X;p[j*3+1]=Y;p[j*3+2]=k?zc+L/2:zc-L/2;t[j*2]=k;t[j*2+1]=1-q/H}}
+ peelGeo.attributes.position.needsUpdate=true;peelGeo.attributes.uv.needsUpdate=true;peelGeo.computeVertexNormals();peelGeo.computeBoundingSphere()}
+
+const ease=v=>v<0?0:v>1?1:v*v*(3-2*v);
+const seg=(t,a,b)=>ease((t-a)/(b-a));
+function pose(t){
+ // 1 peel
+ setPeel(seg(t,.4,2.6));
+ const peelGone=seg(t,5.5,6.3);
+ peelMat.opacity=1-peelGone;peel.visible=peelGone<1;
+ linerMat.opacity=1-seg(t,4.5,5.5);liner.visible=t<5.5;
+ // 2 vial rolls down the ramp into the corner
+ const r=seg(t,3,5),far=34*(1-r);
+ vial.visible=t>=3;
+ vial.position.set(far*u[0],far*u[1],0);
+ // label slides down the channel, then winds
+ const fall=seg(t,6,8.3),wnd=L*seg(t,8.8,12.2);
+ labMat.opacity=seg(t,5.6,6.4);label.visible=t>5.6;
+ setLabel(14*(1-fall),wnd);
+ spin.rotation.z=(far+wnd)/R;
+}
+
+let t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=performance.now();
+const playB=document.getElementById('play'),scrub=document.getElementById('scrub');
+const sync=()=>{playB.textContent=playing?'Pause':'Play';scrub.value=Math.round(t/T*1000);
+ const k=STEPS.findIndex(s=>t>=s.a&&t<s.b);stepBtns.forEach((b,i)=>b.classList.toggle('on',i===(k<0?4:k)))};
+playB.onclick=()=>{playing=!playing;if(playing&&t>=T-.01)t=0;sync()};
+scrub.oninput=()=>{playing=false;t=scrub.value/1000*T;pose(t);sync()};
+stepBtns.forEach((b,i)=>b.onclick=()=>{t=STEPS[i].a+.001;playing=true;sync()});
+document.getElementById('reset').onclick=()=>{cam.position.copy(HOME[0]);ctl.target.copy(HOME[1]);ctl.update()};
+const ro=new ResizeObserver(()=>{const W=stage.clientWidth,Hh=stage.clientHeight;renderer.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix()});ro.observe(stage);
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing){t+=dt;if(t>T){t=T;playing=false}sync()}
+ pose(t);ctl.update();renderer.render(scene,cam);requestAnimationFrame(frame)}
+pose(playing?0:T-.5);if(!playing)t=T-.5;sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

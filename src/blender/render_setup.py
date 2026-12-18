@@ -4,8 +4,9 @@ Designed to be executed via blender-mcp's execute_blender_code tool,
 after import_assembly.py has been run.
 """
 
-import bpy
 import math
+
+import bpy
 from mathutils import Vector
 
 

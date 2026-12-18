@@ -75,12 +75,14 @@ with BuildPart() as part:
     # --- Cut the internal channel (label path) from the top ---
     # The channel removes material between the guide rails on the top surface.
     # We cut from the top, leaving the guide rails on each side.
-    with BuildSketch(part.faces().sort_by(Axis.Z)[-1]) as channel_cut:
-        # Top face - cut a rectangle for the label channel
-        # The top face is at Z = overall_height, spans X and Y
-        # We want to remove material in the center, leaving wall_thickness on each side
-        with Locations((overall_width / 2, 0)):
-            Rectangle(internal_width, overall_depth + 1)
+    # Top face - cut a rectangle for the label channel
+    # The top face is at Z = overall_height, spans X and Y
+    # We want to remove material in the center, leaving wall_thickness on each side
+    with (
+        BuildSketch(part.faces().sort_by(Axis.Z)[-1]) as channel_cut,
+        Locations((overall_width / 2, 0)),
+    ):
+        Rectangle(internal_width, overall_depth + 1)
 
     extrude(amount=-guide_rail_height, mode=Mode.SUBTRACT)
 
@@ -102,23 +104,25 @@ with BuildPart() as part:
     if peel_edges:
         try:
             fillet(peel_edges, radius=peel_radius)
-        except Exception:
+        except Exception:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
             # If fillet fails on multiple edges, try just the topmost front edge
             top_front = part.edges().filter_by(Axis.X).sort_by(Axis.Y)[-1]
             try:
                 fillet([top_front], radius=peel_radius)
-            except Exception:
+            except Exception:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
                 print("Warning: peel edge fillet could not be applied")
 
     # --- Mounting holes on the rear face ---
     # Rear face is at Y=0 (minimum Y). Holes go into the part along +Y.
     rear_face = part.faces().sort_by(Axis.Y)[0]
-    with BuildSketch(rear_face) as mount_sketch:
-        with Locations(
+    with (
+        BuildSketch(rear_face) as mount_sketch,
+        Locations(
             (-mount_hole_spacing / 2 + overall_width / 2, mount_hole_y),
             (mount_hole_spacing / 2 + overall_width / 2, mount_hole_y),
-        ):
-            Circle(mount_hole_diameter / 2)
+        ),
+    ):
+        Circle(mount_hole_diameter / 2)
 
     extrude(amount=-mount_tab_depth, mode=Mode.SUBTRACT)
 

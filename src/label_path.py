@@ -51,6 +51,8 @@ _positions = _load_positions()
 _peel_pos = _positions["PeelPlate"]
 PEEL_EDGE_X = _peel_pos[0]
 PEEL_EDGE_Z = _peel_pos[2]
+# The peel plate is mounted on the peel wall, so its X is the wall X used below.
+PEEL_WALL_X = _peel_pos[0]
 
 # Vial cradle
 _cradle_pos = _positions["VialCradle"]
@@ -302,7 +304,7 @@ try:
     stl_path = str(output_dir / "label_path.stl")
     export_stl(path_part, stl_path, tolerance=0.01, angular_tolerance=0.1)
     print(f"Exported: {stl_path}")
-except Exception as e:
+except Exception as e:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
     print(f"Path visualization export failed: {e}")
     print("(Path analysis and validation still completed successfully)")
 

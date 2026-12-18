@@ -49,8 +49,6 @@ MAX_DIMENSION = 500.0
 class ConfigValidationError(ValueError):
     """Raised when config values are invalid."""
 
-    pass
-
 
 def validate(cfg: dict) -> None:
     """Validate config values. Raises ConfigValidationError with all issues."""

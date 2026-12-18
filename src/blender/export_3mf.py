@@ -48,14 +48,14 @@ def export_stl_as_3mf(stl_filename):
         size_kb = os.path.getsize(threemf_path) / 1024
         print(f"  OK: {threemf_filename} ({size_kb:.0f} KB)")
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
         print(f"  FAIL: {threemf_filename} — {e}")
         return False
 
 
 def main():
     try:
-        import trimesh  # noqa: F401
+        import trimesh
     except ImportError:
         print("ERROR: trimesh not installed. Run: pip install trimesh")
         sys.exit(1)
