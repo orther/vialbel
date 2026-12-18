@@ -51,6 +51,8 @@ _positions = _load_positions()
 _peel_pos = _positions["PeelPlate"]
 PEEL_EDGE_X = _peel_pos[0]
 PEEL_EDGE_Z = _peel_pos[2]
+# The peel plate is mounted on the peel wall, so its X is the wall X used below.
+PEEL_WALL_X = _peel_pos[0]
 
 # Vial cradle
 _cradle_pos = _positions["VialCradle"]

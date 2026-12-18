@@ -1,5 +1,8 @@
 # Vial Label Applicator
 
+> **Zebra ZD421t users:** see [`zebra_jig/`](zebra_jig/README.md) for a one-piece hand-fed
+> jig sized for 1.5 x 0.75 in Zebra labels, and why the roll-fed design below does not fit that setup yet.
+
 3D-printable semi-automated thermal label applicator for small vials. Applies wrap-around thermal labels (40mm x 20mm, NiimBot M2) to 3mL cylindrical vials (16mm diameter x 38.5mm tall).
 
 ## Key Specs

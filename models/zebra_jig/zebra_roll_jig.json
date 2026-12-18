@@ -1,0 +1,46 @@
+{
+  "params": {
+    "vial_diameter": 16.0,
+    "label_wrap_length": 38.1,
+    "label_height": 19.05,
+    "label_offset_from_bottom": 3.0,
+    "liner_width": 41.3,
+    "ramp_angle_deg": 20.0,
+    "vertex_height": 5.0,
+    "shelf_length": 62.0,
+    "back_wall_length": 16.0,
+    "right_edge_x": 12.0,
+    "stop_plate_thickness": 6.0,
+    "jig_depth": 46.0,
+    "channel_clearance": 0.2,
+    "channel_wall_width": 1.2,
+    "channel_wall_height": 0.8,
+    "channel_start_from_tangent": 8.0,
+    "channel_end_s": 60.0,
+    "blade_overhang": 12.0,
+    "blade_angle_deg": 30.0
+  },
+  "check": {
+    "vial_center_xy": [
+      -4.781,
+      15.254
+    ],
+    "label_contact_xy": [
+      -7.518,
+      7.736
+    ],
+    "label_z_range": [
+      9.0,
+      28.05
+    ],
+    "wrap_fraction": 0.758,
+    "wrap_gap_mm": 12.17,
+    "channel_inner_width": 19.45,
+    "bbox_mm": [
+      82.26,
+      26.27,
+      46.0
+    ],
+    "volume_cm3": 54.35
+  }
+}
