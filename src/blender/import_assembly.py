@@ -6,9 +6,9 @@ Expects STL files in models/components/ relative to the project root.
 
 import json
 import math
+import os
 
 import bpy
-import os
 from mathutils import Vector
 
 # Project root — derived from script location.

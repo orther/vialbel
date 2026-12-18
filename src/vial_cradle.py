@@ -5,6 +5,7 @@ The vial rotates freely while a label is applied by rolling contact.
 """
 
 import math
+
 from build123d import *
 
 from config import load_config
@@ -76,16 +77,14 @@ with BuildPart() as cradle:
     # Position: the V-block starts at one end, stop wall is at the back
     v_block_x_center = -base_length / 2.0 + stop_wall_thickness + cradle_length / 2.0
 
-    with BuildSketch(Plane.XY) as vblock_sk:
-        with Locations([(v_block_x_center, 0)]):
-            Rectangle(cradle_length, block_width)
+    with BuildSketch(Plane.XY) as vblock_sk, Locations([(v_block_x_center, 0)]):
+        Rectangle(cradle_length, block_width)
     extrude(amount=block_height)
 
     # Height stop wall - at the back end of the V-block
     stop_x_center = -base_length / 2.0 + stop_wall_thickness / 2.0
-    with BuildSketch(Plane.XY) as stop_sk:
-        with Locations([(stop_x_center, 0)]):
-            Rectangle(stop_wall_thickness, block_width)
+    with BuildSketch(Plane.XY) as stop_sk, Locations([(stop_x_center, 0)]):
+        Rectangle(stop_wall_thickness, block_width)
     extrude(amount=block_height + 5.0)  # taller than V walls
 
     # Cut the V-groove through the V-block and stop wall
@@ -135,9 +134,8 @@ with BuildPart() as cradle:
     if slot_positions:
         with BuildPart(mode=Mode.SUBTRACT):
             for sx in slot_positions:
-                with BuildSketch(Plane.XY) as slot_sk:
-                    with Locations([(sx, 0)]):
-                        SlotOverall(mount_slot_length, mount_slot_width)
+                with BuildSketch(Plane.XY) as slot_sk, Locations([(sx, 0)]):
+                    SlotOverall(mount_slot_length, mount_slot_width)
                 extrude(amount=base_thickness)
 
 part = cradle.part

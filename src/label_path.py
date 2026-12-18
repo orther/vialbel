@@ -304,7 +304,7 @@ try:
     stl_path = str(output_dir / "label_path.stl")
     export_stl(path_part, stl_path, tolerance=0.01, angular_tolerance=0.1)
     print(f"Exported: {stl_path}")
-except Exception as e:
+except Exception as e:  # noqa: BLE001 - best-effort step; kernel/export errors vary in type
     print(f"Path visualization export failed: {e}")
     print("(Path analysis and validation still completed successfully)")
 
